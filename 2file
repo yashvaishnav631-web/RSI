@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Auto-RSI Live Dashboard</title>
+  <style>
+    body {
+      background: #0b0e14;
+      color: #e6edf3;
+      font-family: system-ui, -apple-system, sans-serif;
+      margin: 0;
+      padding: 20px;
+    }
+    .container { max-width: 800px; margin: auto; }
+    h1 { color: #58a6ff; margin-bottom: 5px; }
+    .subtitle { color: #8b949e; font-size: 14px; margin-bottom: 24px; }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .stat-card {
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .stat-label { color: #8b949e; font-size: 12px; text-transform: uppercase; }
+    .stat-value { font-size: 26px; font-weight: bold; margin-top: 6px; color: #3fb950; }
+    .log-card {
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-left: 4px solid #3fb950;
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+    }
+    .log-card.kept { border-left-color: #d29922; }
+    .log-header {
+      display: flex;
+      justify-content: space-between;
+      font-weight: bold;
+      margin-bottom: 6px;
+    }
+    .badge {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 12px;
+      background: #238636;
+      color: #fff;
+    }
+    .badge.kept { background: #9e6a03; }
+    .time { color: #8b949e; font-size: 12px; margin-bottom: 6px; }
+    .note { font-size: 14px; color: #c9d1d9; }
+    .weights { font-family: monospace; font-size: 12px; color: #79c0ff; margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🤖 Auto-RSI Engine</h1>
+    <div class="subtitle">Zero-API • Autonomous Self-Improvement • Live Cloud Logs</div>
+
+    <div class="stats">
+      <div class="stat-card">
+        <div class="stat-label">Total Generations</div>
+        <div class="stat-value" id="genCount">-</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Current Best Score</div>
+        <div class="stat-value" id="bestScore">-</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Last Updated</div>
+        <div class="stat-value" id="lastTime" style="font-size:15px; color:#e6edf3;">-</div>
+      </div>
+    </div>
+
+    <h3>Recent Improvement Cycles</h3>
+    <div id="logs">Loading logs...</div>
+  </div>
+
+  <script>
+    async function loadLogs() {
+      try {
+        const res = await fetch('logs.json?t=' + Date.now());
+        const logs = await res.json();
+        if (!logs.length) return;
+
+        document.getElementById('genCount').innerText = 'Gen #' + logs[0].generation;
+        document.getElementById('bestScore').innerText = logs[0].new_score + '%';
+        document.getElementById('lastTime').innerText = logs[0].time;
+
+        const html = logs.map(log => `
+          <div class="log-card ${log.status === 'KEPT_BEST' ? 'kept' : ''}">
+            <div class="log-header">
+              <span>Generation #${log.generation}</span>
+              <span class="badge ${log.status === 'KEPT_BEST' ? 'kept' : ''}">${log.status}</span>
+            </div>
+            <div class="time">🕒 ${log.time}</div>
+            <div class="note">${log.note}</div>
+            <div class="weights">Weights: [${log.weights.join(', ')}]</div>
+          </div>
+        `).join('');
+        document.getElementById('logs').innerHTML = html;
+      } catch (e) {
+        document.getElementById('logs').innerText = 'Abhi koi run nahi hua hai. GitHub Actions se pehla run trigger karo!';
+      }
+    }
+    loadLogs();
+  </script>
+</body>
+</html>
