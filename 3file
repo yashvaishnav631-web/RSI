@@ -1,0 +1,34 @@
+name: Auto RSI Loop
+
+on:
+  schedule:
+    # Har 2 ghante mein chalega (0 */2 * * *)
+    # Agar har 30 min mein chalana ho toh '*/30 * * * *' kar dena
+    - cron: '0 */2 * * *'
+  workflow_dispatch: # Manual button se kabhi bhi run karne ke liye
+
+permissions:
+  contents: write
+
+jobs:
+  evolve:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repo
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Run Self-Improvement Engine
+        run: python rsi_engine.py
+
+      - name: Save New Brain & Logs
+        run: |
+          git config --global user.name "Auto-RSI Bot"
+          git config --global user.email "bot@users.noreply.github.com"
+          git add brain.json logs.json
+          git commit -m "Auto-RSI Update" || echo "Nothing to commit"
+          git push
